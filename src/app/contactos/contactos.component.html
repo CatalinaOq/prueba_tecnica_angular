@@ -1,0 +1,243 @@
+<p-card header="Contactos">
+
+  <p-toast></p-toast>
+
+  <p-toolbar styleClass="mb-4 gap-2">
+    <ng-template pTemplate="left">
+      <p-button
+        severity="success"
+        label="Nuevo"
+        icon="pi pi-plus"
+        class="mr-2"
+        (onClick)="openNew()">
+      </p-button>
+
+      <p-button
+        severity="danger"
+        label="Eliminar"
+        icon="pi pi-trash"
+        badge="{{selectedContactos.length}}"
+        (onClick)="deleteSelected()"
+        [disabled]="selectedContactos.length === 0">
+      </p-button>
+    </ng-template>
+
+    <ng-template pTemplate="right">
+
+    </ng-template>
+  </p-toolbar>
+
+  <p-table
+    [value]="contactosService.contactos()"
+    [rows]="2"
+    [paginator]="true"
+    [rowHover]="true"
+    dataKey="id"
+    selectionMode="multiple"
+    [loading]="contactosService.loading()"
+    [(selection)]="selectedContactos">
+
+    <ng-template pTemplate="header">
+      <tr>
+        <th style="width:4rem">
+          <span class="sr-only"></span>
+        </th>
+        <th>Identificación</th>
+        <th>Nombre</th>
+        <th>Teléfono</th>
+        <th>Email</th>
+        <th>Dirección</th>
+        <th>Entidad</th>
+        <th>Acción</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-contacto>
+      <tr>
+        <td>
+          <p-tableCheckbox [value]="contacto"></p-tableCheckbox>
+        </td>
+        <td>{{ contacto.identificacion }}</td>
+        <td>{{ contacto.nombre }}</td>
+        <td>{{ contacto.telefono }}</td>
+        <td>{{ contacto.email }}</td>
+        <td>{{ contacto.direccion }}</td>
+        <td>{{ nombreEntidad(contacto) }}</td>
+
+
+        <td>
+          <p-button
+            icon="pi pi-pencil"
+            class="mr-2"
+            [rounded]="true"
+            [outlined]="true"
+            severity="success"
+            (onClick)="edit(contacto)">
+          </p-button>
+
+          <!--<p-button
+            icon="pi pi-trash"
+            class="mr-2"
+            [rounded]="true"
+            [outlined]="true"
+            severity="danger"
+            (onClick)="contactosService.delete(contacto)">
+          </p-button> Botón eliminar individual. No quererido-->
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="summary">
+      <div class="flex align-items-center justify-content-between">
+        Total {{ total() }} contactos.
+      </div>
+    </ng-template>
+
+  </p-table>
+
+
+
+</p-card>
+<p-dialog
+  header="{{ contacto.id ? 'Editar contacto' : 'Nuevo contacto' }}"
+  [(visible)]="contactoDialog"
+  [modal]="true"
+  [style]="{ width: '30rem' }"
+  [closable]="true">
+
+  <form [formGroup]="form" (ngSubmit)="save()" class="p-fluid">
+
+    <div class="field">
+      <label for="identificacion">Identificación</label>
+      <input id="identificacion" type="text" pInputText formControlName="identificacion" />
+      <small *ngIf="fc.identificacion.touched && fc.identificacion.errors?.['required']" class="p-error">
+        La identificación es obligatoria.
+      </small>
+
+      <small *ngIf="fc.identificacion.touched && !fc.identificacion.errors?.['required'] && fc.identificacion.errors?.['pattern']" class="p-error">
+        La identificación solo puede contener números.
+      </small>
+
+      <small *ngIf="fc.identificacion.touched && !fc.identificacion.errors?.['required'] && !fc.identificacion.errors?.['pattern'] && fc.identificacion.errors?.['minlength']" class="p-error">
+        La identificación debe tener al menos 5 dígitos.
+      </small>
+
+      <small *ngIf="fc.identificacion.touched && !fc.identificacion.errors?.['required'] && !fc.identificacion.errors?.['pattern'] && fc.identificacion.errors?.['maxlength']" class="p-error">
+        La identificación no puede tener más de 10 dígitos.
+      </small>
+
+    </div>
+
+
+    <div class="field">
+      <label for="nombre">Nombre</label>
+      <input id="nombre" type="text" pInputText formControlName="nombre" />
+     <small *ngIf="fc.nombre.touched && fc.nombre.errors?.['required']" class="p-error">
+        El nombre es obligatorio.
+      </small>
+
+      <small *ngIf="fc.nombre.touched && !fc.nombre.errors?.['required'] && fc.nombre.errors?.['minlength']" class="p-error">
+        El nombre debe tener al menos 3 caracteres.
+      </small>
+
+      <small *ngIf="fc.nombre.touched && !fc.nombre.errors?.['required'] && fc.nombre.errors?.['maxlength']" class="p-error">
+        El nombre no puede superar los 100 caracteres.
+      </small>
+
+      <small *ngIf="fc.nombre.touched && !fc.nombre.errors?.['required'] && fc.nombre.errors?.['pattern']" class="p-error">
+        El nombre solo puede contener letras y espacios.
+      </small>
+
+    </div>
+
+
+    <div class="field">
+      <label for="telefono">Teléfono</label>
+      <input id="telefono" type="text" pInputText formControlName="telefono" />
+      <small *ngIf="fc.telefono.touched && fc.telefono.errors?.['required']" class="p-error">
+        El teléfono es obligatorio.
+      </small>
+
+      <small *ngIf="fc.telefono.touched && !fc.telefono.errors?.['required'] && fc.telefono.errors?.['pattern']" class="p-error">
+        El teléfono solo puede contener números.
+      </small>
+
+      <small *ngIf="fc.telefono.touched && !fc.telefono.errors?.['required'] && !fc.telefono.errors?.['pattern'] && fc.telefono.errors?.['minlength']" class="p-error">
+        El teléfono debe tener 10 dígitos.
+      </small>
+
+      <small *ngIf="fc.telefono.touched && !fc.telefono.errors?.['required'] && !fc.telefono.errors?.['pattern'] && fc.telefono.errors?.['maxlength']" class="p-error">
+        El teléfono debe tener máximo 10 dígitos.
+      </small>
+
+    </div>
+
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" type="email" pInputText formControlName="email" />
+      <small *ngIf="fc.email.touched && fc.email.errors?.['required']" class="p-error">
+        El email es obligatorio.
+      </small>
+
+      <small *ngIf="fc.email.touched && !fc.email.errors?.['required'] && fc.email.errors?.['pattern']" class="p-error">
+        Debe ingresar un correo electrónico válido.
+      </small>
+
+    </div>
+
+    <div class="field">
+      <label for="direccion">Dirección</label>
+      <input id="direccion" type="text" pInputText formControlName="direccion" />
+      <small *ngIf="fc.direccion.touched && fc.direccion.errors?.['required']" class="p-error">
+        La dirección es obligatoria.
+      </small>
+
+      <small *ngIf="fc.direccion.touched && !fc.direccion.errors?.['required'] && fc.direccion.errors?.['minlength']" class="p-error">
+        La dirección debe tener al menos 5 caracteres.
+      </small>
+
+      <small *ngIf="fc.direccion.touched && !fc.direccion.errors?.['required'] && fc.direccion.errors?.['maxlength']" class="p-error">
+        La dirección no puede superar los 150 caracteres.
+      </small>
+
+    </div>
+
+    <div class="field">
+      <label for="entidad_id">Entidad</label>
+
+      <select id="entidad_id" class="p-inputtext" formControlName="entidad_id">
+        <option [ngValue]="null">Seleccione una entidad</option>
+        <option
+          *ngFor="let e of listaEntidades()"
+          [ngValue]="e.id">
+          {{ e.nombre }}
+        </option>
+      </select>
+
+      <small *ngIf="form.get('entidad_id')?.invalid && form.get('entidad_id')?.touched" class="p-error">
+        Debe seleccionar una entidad.
+      </small>
+    </div>
+
+    <div class="flex justify-content-end gap-2 mt-3">
+      <button
+        pButton
+        type="button"
+        label="Cancelar"
+        class="p-button-text"
+        (click)="hideDialog()">
+      </button>
+
+      <button
+        pButton
+        type="submit"
+        label="Guardar"
+        [disabled]="form.invalid">
+      </button>
+    </div>
+
+  </form>
+
+</p-dialog>
+
+
